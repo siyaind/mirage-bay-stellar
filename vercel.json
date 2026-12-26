@@ -1,0 +1,47 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/market",
+      "destination": "/api/market"
+    },
+    {
+      "source": "/leaders",
+      "destination": "/api/leaders"
+    },
+    {
+      "source": "/presence",
+      "destination": "/api/presence"
+    },
+    {
+      "source": "/rpc",
+      "destination": "https://soroban-testnet.stellar.org/"
+    },
+    {
+      "source": "/friendbot",
+      "destination": "https://friendbot.stellar.org/"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
+}

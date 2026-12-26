@@ -1,0 +1,640 @@
+:root {
+  --gap: clamp(16px, 2.1vw, 32px);
+  --gold: #ffcf59;
+  --soft: #ccc0da;
+  --cream: #fff9f2;
+  --panel: #20172fea;
+}
+body {
+  overflow: hidden;
+  user-select: none;
+}
+#island,
+#arrival {
+  position: fixed;
+  inset: 0;
+}
+#island canvas {
+  display: block;
+  touch-action: none;
+}
+#arrival {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: linear-gradient(#643880, #ff806d);
+  font-size: 32px;
+  font-weight: 900;
+}
+#arrival img {
+  width: 86px;
+}
+.hud,
+.touch button {
+  background: var(--panel);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 5px 15px #28103638;
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+}
+.brandbox,
+.tools,
+.shortcuts,
+.hints,
+.radar,
+#route,
+#landmark,
+.touch {
+  position: fixed;
+}
+.brandbox,
+.tools {
+  top: var(--gap);
+  height: 62px;
+}
+.brandbox,
+.radar {
+  left: var(--gap);
+}
+.brandbox {
+  padding: 8px 21px 8px 10px;
+  gap: 11px;
+}
+.brandbox img {
+  width: 44px;
+  height: 44px;
+}
+.hud small,
+.derbyHead small {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  font-size: 10px;
+  display: block;
+  font-weight: 900;
+}
+.brandbox b {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.tools,
+.shortcuts {
+  right: var(--gap);
+}
+.tools {
+  gap: 4px;
+  padding: 6px 9px;
+}
+.tools button,
+.reaction,
+.walk {
+  height: 40px;
+  width: 40px;
+  border-radius: 12px;
+}
+.tools button:hover,
+.reaction:hover,
+.walk:hover,
+.tabs button:hover {
+  background: #ffffff17;
+}
+.hud svg.lucide,
+.shortcuts svg.lucide {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2;
+}
+.people {
+  display: flex;
+  align-items: center;
+  padding: 0 13px 0 9px;
+  gap: 9px;
+  font-weight: 750;
+  font-size: 13px;
+}
+.people svg {
+  color: #7de8bc;
+}
+#account {
+  width: auto;
+  text-align: left;
+  font-weight: 800;
+  background: #100d1d7a;
+  border: 1px solid #ffffff21;
+  min-height: 46px;
+  padding: 5px 14px;
+  margin-right: 5px;
+  font-size: 14px;
+}
+#account small {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #eece8d;
+}
+.radar,
+.shortcuts,
+.hints {
+  bottom: var(--gap);
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.map {
+  position: relative;
+  border-radius: 100%;
+  width: 144px;
+  height: 144px;
+  padding: 5px;
+  border: 2px solid #ffeaaccc;
+}
+.map canvas {
+  width: 100%;
+  border-radius: 100%;
+}
+kbd {
+  font:
+    800 11px 'Manrope Variable',
+    sans-serif;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  padding: 2px 6px;
+  min-width: 22px;
+  border: 1px solid #ffffff44;
+  background: #ffffff18;
+}
+.map kbd {
+  position: absolute;
+  bottom: 0;
+  right: 4px;
+  background: #241934;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.reaction {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.hints,
+#landmark,
+#route {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.hints {
+  border-radius: 40px;
+  padding: 10px 17px;
+  gap: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hints span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.hints kbd:last-of-type {
+  margin-right: 3px;
+}
+.hints svg.lucide {
+  width: 16px;
+}
+.shortcuts button,
+#landmark .gold {
+  padding: 0 20px;
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 5px 14px #29102336;
+}
+.shortcuts .hud {
+  color: #ffda75;
+  border-color: #ffda75aa;
+}
+.gold,
+.pick.on {
+  background: linear-gradient(#ffdf72, #ffbe3e);
+  color: #301821;
+  border-color: #ffdb6e;
+}
+.gold kbd {
+  background: #32143318;
+  border-color: #32143329;
+}
+#landmark {
+  bottom: 110px;
+  white-space: nowrap;
+}
+#route {
+  top: 105px;
+  padding: 10px 17px;
+  font-size: 13px;
+  font-weight: bold;
+}
+.touch {
+  display: none;
+}
+dialog {
+  background: linear-gradient(140deg, #30213f, #1b152b 75%);
+  color: #fff9f6;
+  user-select: text;
+  scrollbar-width: thin;
+}
+dialog::backdrop {
+  background: #160d28a3;
+  backdrop-filter: blur(6px);
+}
+dialog h2,
+dialog h3,
+.tile strong {
+  font-family: inherit;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+  line-height: 1.16;
+}
+dialog h2 {
+  font-size: 30px;
+}
+dialog h3 {
+  font-size: 21px;
+}
+dialog.wide:is([data-page='games'], [data-page='table'], [data-page='map']) {
+  width: min(94%, 935px);
+}
+#picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.cardwrap {
+  position: relative;
+}
+.tile {
+  width: 100%;
+  aspect-ratio: 1.03;
+  display: block;
+}
+.tile strong {
+  font-size: 18px;
+}
+.tile small {
+  font-size: 12px;
+}
+.tile:after {
+  background: linear-gradient(0deg, #180c24 1%, #160c24ee 18%, transparent 55%);
+}
+.walk {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: #21162adb;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #fff5;
+}
+.walk:hover {
+  background: #21162a;
+}
+.guide,
+.lounge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 22px;
+}
+.guide {
+  align-items: center;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+#atlas {
+  width: 100%;
+  border-radius: 18px;
+}
+.tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 10px;
+}
+.tabs button {
+  font-size: 14px;
+  font-weight: 800;
+  border-radius: 10px;
+  padding: 9px 16px;
+}
+.active {
+  background: #ffdc7521;
+  color: var(--gold);
+}
+aside {
+  background: #140d22a6;
+  border: 1px solid var(--stroke);
+  padding: 20px;
+  border-radius: 16px;
+  align-self: start;
+}
+.walletLink {
+  font-weight: 800;
+  font-size: 18px;
+  margin-top: 9px;
+}
+.stakes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 10px 0;
+}
+.stakes .pick {
+  padding: 6px;
+}
+.derbyHead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 14px;
+  background:
+    linear-gradient(110deg, #18163c 6%, #62226199 65%, #ff9f66),
+    repeating-linear-gradient(115deg, #661848 0 20px, #932759 20px 26px);
+}
+.derbyHead h3 {
+  margin: 2px 0 9px;
+  font-size: 29px;
+  font-style: italic;
+}
+.derbyHead svg {
+  position: absolute;
+  right: 1%;
+  bottom: 1%;
+  width: 36%;
+  z-index: -1;
+  filter: drop-shadow(0 4px 4px #18092f88);
+}
+#round {
+  color: white;
+  margin: 0;
+  font-weight: 700;
+  text-shadow: 1px 1px 3px #15091f;
+}
+.runners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.runners button {
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.runners span {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: linear-gradient(155deg, var(--runner), #241332 74%);
+  color: white;
+}
+.runners small {
+  color: #241332;
+  font-weight: 900;
+}
+.runners svg {
+  display: block;
+  width: 100%;
+  margin: -14px 0 4px;
+  filter: drop-shadow(0 2px 2px #210c26aa);
+}
+.runners strong,
+.runners em {
+  display: block;
+}
+.runners em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  color: #e8ddee;
+}
+.runners .on {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+.runners .on strong {
+  color: var(--gold);
+}
+.shortcuts [data-do='leaders'] {
+  padding: 0 15px;
+}
+@media (min-width: 1191px) and (max-width: 1370px) {
+  .hints {
+    left: 44%;
+  }
+  .shortcuts {
+    gap: 7px;
+  }
+  .shortcuts button {
+    padding: 0 13px;
+  }
+}
+@media (max-width: 1190px) {
+  .hints {
+    display: none;
+  }
+}
+@media (max-width: 820px), (pointer: coarse) {
+  .touch {
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    gap: 3px;
+    left: var(--gap);
+    bottom: var(--gap);
+  }
+  .touch button {
+    height: 42px;
+    border-radius: 12px;
+    touch-action: none;
+  }
+  .touch button:first-child,
+  .touch button:last-child {
+    grid-column: 2;
+  }
+  .touch button:nth-child(2) {
+    grid-column: 1;
+  }
+  .radar {
+    top: 90px;
+    bottom: auto;
+    align-items: start;
+    gap: 6px;
+  }
+  .reaction {
+    width: 38px;
+    height: 38px;
+  }
+  .map {
+    width: 96px;
+    height: 96px;
+  }
+  .hints,
+  .people {
+    display: none;
+  }
+  .tools {
+    gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gap: 12px;
+  }
+  .brandbox,
+  .tools {
+    height: 50px;
+    padding: 4px 9px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+  .brandbox img {
+    width: 29px;
+    height: 29px;
+  }
+  .brandbox small {
+    font-size: 7px;
+  }
+  .brandbox b {
+    font-size: 13px;
+  }
+  .tools {
+    background: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .tools button {
+    background: var(--panel);
+    width: 34px;
+    height: 34px;
+  }
+  #account {
+    background: var(--panel);
+    font-size: 12px;
+    margin: 0;
+    padding: 4px 9px;
+  }
+  #account small {
+    font-size: 8px;
+  }
+  .shortcuts {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shortcuts button {
+    min-height: 44px;
+    font-size: 13px;
+    padding: 0 12px;
+    border-radius: 12px;
+  }
+  .radar {
+    top: 73px;
+  }
+  #landmark {
+    bottom: 173px;
+  }
+  .lounge,
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  #picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .tile strong {
+    font-size: 15px;
+  }
+  .tile small {
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .derbyHead {
+    padding: 13px;
+  }
+  .derbyHead h3 {
+    font-size: 21px;
+  }
+  .derbyHead svg {
+    opacity: 0.55;
+  }
+  .runners {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .runners svg {
+    width: 65%;
+    margin: -14px auto 0;
+  }
+  .runners span {
+    text-align: left;
+    font-size: 13px;
+  }
+  aside {
+    padding: 13px;
+  }
+}
+@media (max-width: 540px) {
+  .tools {
+    flex-wrap: wrap;
+    width: 158px;
+    justify-content: end;
+  }
+  #account {
+    width: 100%;
+  }
+  #route {
+    top: 180px;
+    white-space: nowrap;
+  }
+  .map {
+    width: 78px;
+    height: 78px;
+  }
+}
+@media (max-height: 495px) {
+  .radar {
+    display: none;
+  }
+  .touch {
+    transform-origin: bottom left;
+    transform: scale(0.85);
+  }
+  #landmark {
+    bottom: 25px;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 6px;
+  }
+  .shortcuts [data-do='royale'] {
+    grid-column: span 2;
+  }
+  .shortcuts [data-do='leaders'] {
+    padding: 0 9px;
+  }
+  .shortcuts [data-do='games'] kbd {
+    display: none;
+  }
+}

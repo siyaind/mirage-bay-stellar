@@ -1,0 +1,13 @@
+.local/
+.vercel/
+node_modules/
+**/target/
+dist/
+.env*
+*.seed
+*.key
+*.pem
+test-results/
+playwright-report/
+.playwright*/
+*.log

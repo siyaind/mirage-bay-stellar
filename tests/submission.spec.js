@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test'
+const app = process.env.MIRAGE_URL || 'http://127.0.0.1:5194/'
+
+test('a new visitor can replay and inspect a settled XLM match, then view verified ranks', async ({
+  page,
+}) => {
+  test.setTimeout(145000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(app)
+  await expect(page.locator('#arrival')).toBeHidden({ timeout: 45000 })
+  const snap = async (name) => page.screenshot({ path: '.local/' + name + '.jpg', quality: 92 })
+  await snap('plaza')
+  await page.locator('.shortcuts [data-do=royale]').click()
+  await expect(page.locator('#title')).toHaveText('Liquidation Royale')
+  await expect(page.locator('[data-arena=marketXLM]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('#practice')).toContainText('No wallet needed')
+  await page.locator('[data-do=replay]').click()
+  await expect(page.locator('#replayFrame')).toContainText('2,000 BAY paid')
+  await snap('replay')
+  await page.locator('[data-minute="0"]').click()
+  await expect(page.locator('#replayFrame')).toContainText('In play')
+  await page.locator('[data-minute="2"]').click()
+  await expect(page.locator('#replayFrame')).toContainText('Liquidated')
+  await page.locator('[data-do=verifyReplay]').click()
+  await expect(page.locator('#verification')).toContainText('2,000 BAY returned', { timeout: 32000 })
+  await snap('receipt')
+  await page.keyboard.press('Escape')
+  await page.locator('.shortcuts [data-do=leaders]').click()
+  await expect(page.locator('#lb-results')).toContainText('verified match', { timeout: 24000 })
+  await snap('leaders')
+  await page.setViewportSize({ width: 375, height: 812 })
+  expect(await page.locator('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true)
+  await page.locator('#lb-play').click()
+  await expect(page.locator('#title')).toHaveText('Liquidation Royale')
+  await page.locator('[data-do=replay]').click()
+  await snap('replay-mobile')
+  expect(await page.locator('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true)
+  expect(errors).toEqual([])
+})

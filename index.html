@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c111d" />
+    <title>Mirage Bay · XLM Trading Games on Stellar Testnet</title>
+    <meta
+      name="description"
+      content="Play Liquidation Royale and Bull vs Bear in a 3D Stellar Testnet arcade. Practice without a wallet or replay a settled XLM match."
+    />
+    <meta property="og:title" content="Mirage Bay · Stellar Testnet" />
+    <meta
+      property="og:description"
+      content="Choose a side, survive the next candle, and check the result on Stellar."
+    />
+    <meta property="og:image" content="https://mirage-bay-stellar.vercel.app/plaza.jpg" />
+    <link rel="icon" href="/sun.svg" />
+  </head>
+  <body>
+    <main id="island"></main>
+    <div class="hud brandbox">
+      <img src="/sun.svg" alt="" />
+      <div><small>Mirage Bay</small><b id="zone">Palm Plaza</b></div>
+    </div>
+    <div class="hud tools">
+      <div class="people"><i data-lucide="users"></i><span id="count">Solo</span></div>
+      <button id="account" data-do="account"></button>
+      <button id="sound" data-do="sound" aria-label="Enable sounds"><i data-lucide="volume-x"></i></button>
+      <button id="camera" data-do="view" aria-label="First person"><i data-lucide="camera"></i></button>
+      <button data-do="full" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+      <button data-do="info" aria-label="Help"><i data-lucide="circle-help"></i></button>
+    </div>
+    <button id="route" class="hud" data-do="stop" hidden></button>
+    <div id="landmark"></div>
+    <div class="radar">
+      <button class="hud map" aria-label="Resort map" data-do="map">
+        <canvas id="mini" width="256" height="256"></canvas><kbd>M</kbd>
+      </button>
+      <button class="hud reaction" aria-label="Wave" data-do="wave"><i data-lucide="hand"></i></button>
+    </div>
+    <div class="hud hints">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><kbd>Shift</kbd> Sprint</span
+      ><span><kbd>Space</kbd> Jump</span><span><i data-lucide="mouse"></i> Drag to look</span>
+    </div>
+    <div class="touch">
+      <button data-key="w">▲</button><button data-key="a">◀</button><button data-do="jump">↑</button
+      ><button data-key="d">▶</button><button data-key="s">▼</button>
+    </div>
+    <div class="shortcuts">
+      <button data-do="leaders" class="hud" aria-label="Leaderboard" title="Leaderboard">
+        <i data-lucide="trophy"></i>
+      </button>
+      <button data-do="games" class="hud"><i data-lucide="gamepad-2"></i>Games <kbd>G</kbd></button>
+      <button data-do="royale" class="gold"><i data-lucide="zap"></i>Play XLM Royale</button>
+    </div>
+    <div id="arrival"><img src="/sun.svg" alt="" />Mirage Bay</div>
+    <dialog id="pop" aria-labelledby="title"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
