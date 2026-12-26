@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { setDefaultResultOrder } from 'node:dns'
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net'
 import { Keypair, scValToNative, xdr } from '@stellar/stellar-sdk'
 import { net, receipt, wait } from '../src/network.mjs'
 import { readHorizon } from '../src/archived.mjs'
@@ -13,12 +15,14 @@ import btc from '../proof/arena.json' with { type: 'json' }
 import proof from '../proof/testnet.json' with { type: 'json' }
 
 async function retry(read) {
-  try {
-    return await read()
-  } catch (error) {
-    if (!/network|timeout|timed out|fetch failed|ECONN|429|50\d/i.test(String(error))) throw error
-    await wait(1200)
-    return read()
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await read()
+    } catch (error) {
+      const transient = /network|timeout|timed out|fetch failed|ECONN|429|50\d/i.test(String(error))
+      if (attempt >= 2 || !transient || error.code === 'ERR_ASSERTION') throw error
+      await wait(900 * 2 ** attempt)
+    }
   }
 }
 
@@ -146,7 +150,8 @@ async function verifyBundle(bundle, oldestLedger, symbol) {
       }
       return { call, actual }
     } catch (error) {
-      throw Error(call.method + ' ' + call.hash + ': ' + error.message)
+      const cause = error.cause?.code ? ' (' + error.cause.code + ')' : ''
+      throw Error(call.method + ' ' + call.hash + ': ' + error.message + cause)
     }
   }
   console.log('\n' + (symbol ? symbol + '/USD arena' : 'Vault') + ' · ' + bundle.id)
@@ -202,6 +207,10 @@ async function main() {
 }
 
 if (import.meta.main) {
+  // Allow slow routes to connect before Node tries another endpoint on dual-stack networks.
+  // These settings only affect this read-only CLI. Hosts with IPv6 alone are still supported.
+  setDefaultResultOrder('ipv4first')
+  setDefaultAutoSelectFamilyAttemptTimeout(2300)
   main().catch((error) => {
     console.error('Verification failed:', error.message)
     process.exitCode = 1
