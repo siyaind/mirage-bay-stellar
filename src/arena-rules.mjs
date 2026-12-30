@@ -16,6 +16,7 @@ export function standings(g, seats, bars) {
       s.score = (c - open) * s.leverage * (s.side ? -1 : 1)
       if (g === 7 && (s.side ? h - open : open - l) * s.leverage >= open) {
         s.out = true
+        s.eliminatedAt = ts
         s.score = -open
       }
     }
@@ -58,6 +59,9 @@ export function practice(g, side, lever, random = Math.random, symbol = defaultM
     leverage: g === 7 ? leverage[Math.floor(random() * 4)] : 1,
   }))
   seats.unshift({ who: 'You', side, leverage: g === 7 ? lever : 1 })
+  return { seats, path: practicePath(g, random, symbol), started: Date.now() }
+}
+export function practicePath(g, random = Math.random, symbol = defaultMarket) {
   const path = []
   const { practiceOpen } = marketFor(symbol)
   let c = practiceOpen
@@ -72,5 +76,5 @@ export function practice(g, side, lever, random = Math.random, symbol = defaultM
       c,
     ])
   }
-  return { seats, path, started: Date.now() }
+  return path
 }

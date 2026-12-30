@@ -7,6 +7,13 @@ import { lobby } from './arena-net.mjs'
 import { marketFor, symbols } from './arena-markets.mjs'
 import './style.css'
 import './hud.css'
+import { academy } from './academy.js'
+import './academy.css'
+import { priceChecks } from './price-checks.js'
+import './learning.css'
+import { createFriends } from './friends.js'
+import './friends.css'
+import './profile.css'
 import { places, seats } from './district.js'
 import {
   createIcons,
@@ -33,6 +40,7 @@ import {
   CircleHelp,
   Footprints,
   Gamepad2,
+  GraduationCap,
   Trophy,
   Zap,
   Mouse,
@@ -76,6 +84,7 @@ const icons = () =>
       CircleHelp,
       Footprints,
       Gamepad2,
+      GraduationCap,
       Trophy,
       Zap,
       Mouse,
@@ -141,7 +150,7 @@ function top() {
   $('#account').innerHTML =
     icon(wallet ? 'coins' : 'user-round') +
     '<span><small>Stellar Testnet</small><b>' +
-    (player() ? fmt(player().balance) + ' BAY' : wallet ? short(user()) : 'Claim 10,000 BAY') +
+    (player() ? fmt(player().balance) + ' BAY' : wallet ? short(user()) : 'Get free credits') +
     '</b></span>'
   icons()
 }
@@ -150,7 +159,9 @@ function modal(key, title, inner, wide = false) {
   page = key
   dlg.className = wide ? 'wide' : ''
   dlg.innerHTML =
-    '<div class="between"><div class="eyebrow">Mirage Bay · Testnet</div>' +
+    '<div class="between"><div class="eyebrow">Mirage Bay · ' +
+    (key === 'friends' || key === 'profile' ? 'Friends' : 'Testnet') +
+    '</div>' +
     btn('close', icon('x'), 'close') +
     '</div><h2 id="title">' +
     title +
@@ -204,7 +215,7 @@ function connect(next = 'account') {
   modal(
     'connect',
     'Your Testnet wallet',
-    '<p>Use a fresh test account or sign with your own wallet. Friendbot can fund new accounts with free test XLM. Only test assets are used.</p>' +
+    '<p>Claim 10,000 free BAY once per address. Create a fresh Testnet account or connect your own wallet. The Academy and practice games work without one. Friendbot can fund new accounts with free test XLM. Only test assets are used.</p>' +
       btn('guest', icon('wallet') + ' Create a Testnet wallet', 'gold block') +
       btn('freighter', 'Connect Freighter / Varial', 'outline block') +
       '<div class="banner">The built-in wallet signs Testnet actions locally. Its key lives in this tab until you disconnect or close it.</div><p>Public ledger · Test fees apply · No real money. Never enter a recovery phrase here.</p>',
@@ -423,6 +434,9 @@ function quote() {
   $('[data-do=swap]').disabled = !!error || pending
   return error ? 0 : buy ? units : -units
 }
+function openAcademy() {
+  academy({ modal, openPractice: () => openGame(7, 'XLM'), openReplay })
+}
 function openReplay() {
   replay({
     modal,
@@ -450,6 +464,7 @@ function proof() {
     'proof',
     'Proof Center',
     btn('replay', '▶ Replay a settled XLM match', 'gold block') +
+      btn('prices', 'Inspect live prices & signatures', 'outline block') +
       '<p>Check the wallet, action and payout against Stellar Testnet. Each arena has a separate contract. Shared BAY vault · <a href="' +
       url +
       '" class="mono" target="_blank" rel="noreferrer">' +
@@ -502,6 +517,9 @@ async function verify(j) {
     '<div class="mono">' +
       explorer(row.hash, row.hash) +
       '</div><div id="verification" class="banner">Reading Stellar Testnet…</div>' +
+      (['join', 'collect'].includes(row.method)
+        ? btn(row.symbol === 'XLM' ? 'prices' : 'pricesBTC', 'Inspect the live price feed', 'outline block')
+        : '') +
       btn('proof', 'All receipts', 'outline block'),
   )
   const node = $('#verification')
@@ -572,7 +590,9 @@ async function verify(j) {
             fmt(result) +
             (row.method === 'join' ? ' BAY locked' : ' BAY returned')
           : 'Returned value · ' + fmt(result)) +
-      '<p>Public Testnet execution. Randomness is outside this check.</p>'
+      (arena
+        ? '<p>Stellar confirms the contract result. One operator signs Kraken prices. Coinbase checks only the close. The receipt cannot confirm the exchange data.</p>'
+        : '<p>Public Testnet execution. Randomness is outside this check.</p>')
   } catch (e) {
     node.textContent = errorText(e)
   }
@@ -704,6 +724,7 @@ function table() {
       )
       .join('') +
     btn('games', 'Tables', '') +
+    (game === 0 ? '<button data-do="friends" data-mode="0">Play with friends</button>' : '') +
     btn('proof', 'Proof Center', '') +
     '</div>'
   let stage =
@@ -854,35 +875,43 @@ setInterval(raceClock, 500)
 const featuredGames = [7, 8]
 const menuOrder = [...featuredGames, ...[...games.keys()].filter((id) => !featuredGames.includes(id))]
 function list() {
-  const cards = menuOrder
-    .map((i) => {
-      const [name, sub] = games[i]
-      return (
-        '<div class="cardwrap"><button class="tile" data-game="' +
-        i +
-        '">' +
-        cover(i) +
-        '<span><strong>' +
-        name +
-        '</strong><small>' +
-        sub +
-        '</small></span></button><button class="walk" data-walk="' +
-        i +
-        '" title="Walk to ' +
-        name +
-        '" aria-label="Walk to ' +
-        name +
-        '">' +
-        icon('footprints') +
-        '</button></div>'
-      )
-    })
-    .join('')
+  const cards = menuOrder.map((i) => {
+    const [name, sub] = games[i]
+    return (
+      '<div class="cardwrap"><button class="tile" data-game="' +
+      i +
+      '">' +
+      cover(i) +
+      '<span><strong>' +
+      name +
+      '</strong><small>' +
+      sub +
+      '</small></span></button><button class="walk" data-walk="' +
+      i +
+      '" title="Walk to ' +
+      name +
+      '" aria-label="Walk to ' +
+      name +
+      '">' +
+      icon('footprints') +
+      '</button></div>'
+    )
+  })
   modal(
     'games',
-    'Choose a game',
-    '<div id="picker">' +
-      cards +
+    'Learn & play',
+    '<div id="picker"><div class="gameGroup"><h3>Trading Arena</h3>' +
+      btn('prices', 'Price checks ↗', 'textlink') +
+      '</div>' +
+      '<div class="mainGames">' +
+      cards.slice(0, 2).join('') +
+      '<div class="learnMenu">' +
+      btn('academy', icon('graduation-cap') + 'Trading Academy', 'gold') +
+      btn('friends', icon('users') + 'Play with friends') +
+      btn('replay', '▶ XLM replay') +
+      btn('leaders', 'Leaderboard') +
+      '</div></div><div class="gameGroup"><h3>Leisure Arcade</h3><span class="fine">Free Testnet credits</span></div>' +
+      cards.slice(2).join('') +
       '<button class="tile cashierTile" data-do="cash">' +
       icon('vault') +
       '<span><strong>Cashier</strong><small>BAY ⇄ Test XLM</small></span></button></div><p>Pick a game to play here, or select the footsteps to walk there.</p>',
@@ -929,14 +958,16 @@ function chime() {
 }
 document.addEventListener('keydown', (e) => {
   if (dlg.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
-  const action = { r: () => openGame(7, 'XLM'), g: list, m: resortMap, h: info }[e.key.toLowerCase()]
+  const action = { r: () => openGame(7, 'XLM'), g: list, m: resortMap, h: info, f: () => friends.open() }[
+    e.key.toLowerCase()
+  ]
   if (action) action()
 })
 function info() {
   modal(
     'info',
     'How it works',
-    '<p><a href="/demo.html" target="_blank" rel="noopener noreferrer">Watch the 90-second walkthrough ↗</a></p><p>Walk with WASD or tap a path. Drag to turn, hold Shift to sprint, and press Space to jump. C changes the camera. M opens the map, G opens games, and E joins a nearby table.</p><p>Mirage Bay is a free-play, public Stellar Testnet prototype. BAY has no real-world value. Use one balance across all nine games.</p><h3>Trading Arena</h3><p>Liquidation Royale and Bull vs Bear offer separate XLM/USD and BTC/USD pools. Return to each market to collect your result. Practice runs locally with bots and uses no BAY.</p><h3>Wallet & cashier</h3><p>Claim once per address. The vault converts 1 test XLM to 1,000 BAY and back. BAY stays in contract storage. Other wallets do not display it as an asset. Test XLM pays network fees. Testnet can reset.</p><h3>What is public</h3><p>All balances, ticket choices, hands and payouts are public. The proof viewer checks settlement math, not random entropy. Random draws use the ledger PRNG. This prototype is unaudited and unsuitable for real stakes.</p><h3>Playing together</h3><p>Nearby visitors can appear when connected to the same server instance. Derby entrants share one winner per minute. Race motion is illustrative. Cipher Poker plays against the house. Blackjack, baccarat, craps and roulette use simplified rules.</p>' +
+    '<p><a href="/demo.html" target="_blank" rel="noopener noreferrer">Watch the 90-second walkthrough ↗</a></p><p><button class="textlink" data-do="academy">Open Trading Academy →</button> · Guest progress stays on this device. Link a player profile in Friends to sync your Academy progress. Testnet credits are separate.</p><p>Walk with WASD or tap a path. Drag to turn, hold Shift to sprint, and press Space to jump. C changes the camera. M opens the map, G opens games, and E joins a nearby table.</p><p>Mirage Bay is a free-play, public Stellar Testnet prototype. BAY has no real-world value. Use one balance across all nine games.</p><h3>Trading Arena</h3><p>Liquidation Royale and Bull vs Bear offer separate XLM/USD and BTC/USD pools. Return to each market to collect your result. Practice runs locally with bots and uses no BAY.</p><h3>Wallet & cashier</h3><p>Claim once per address. The vault converts 1 test XLM to 1,000 BAY and back. BAY stays in contract storage. Other wallets do not display it as an asset. Test XLM pays network fees. Testnet can reset.</p><h3>What is public</h3><p>All balances, ticket choices, hands and payouts are public. The proof viewer checks settlement math, not random entropy. Random draws use the ledger PRNG. This prototype is unaudited and unsuitable for real stakes.</p><h3>Playing together</h3><p>Open Friends to invite up to 19 people to a private practice round and plaza. Room codes are for your group. Keep your profile sync code private. Public Testnet rounds stay open to all players. Derby entrants share one winner per minute. Race motion is illustrative. Cipher Poker plays against the house. Blackjack, baccarat, craps and roulette use simplified rules.</p>' +
       btn('proof', 'Open Proof Center', 'gold block'),
   )
 }
@@ -968,6 +999,16 @@ document.addEventListener('click', async (e) => {
     return table()
   }
   switch (a) {
+    case 'friends':
+      friends.open({ game: Number(b.dataset.mode), symbol: b.dataset.market })
+      break
+    case 'academy':
+      openAcademy()
+      break
+    case 'prices':
+    case 'pricesBTC':
+      priceChecks({ modal, btn, initial: a === 'pricesBTC' ? 'BTC' : 'XLM' })
+      break
     case 'royale':
       openGame(7, 'XLM')
       break
@@ -991,6 +1032,7 @@ document.addEventListener('click', async (e) => {
       break
     case 'wave':
       scene?.wave()
+      friends.wave()
       break
     case 'full':
       try {
@@ -1116,6 +1158,7 @@ document.addEventListener('click', async (e) => {
   }
 })
 
+const friends = createFriends({ modal, toast })
 top()
 try {
   const stored = sessionStorage.getItem(memoryKey)
@@ -1133,19 +1176,33 @@ if (wallet) {
 }
 function openLink() {
   if (pending) return
-  if (location.hash === '#royale') openGame(7, 'XLM')
+  if (location.hash.startsWith('#invite=')) friends.open({ invite: location.hash.slice(8) })
+  else if (location.hash === '#friends') friends.open()
+  else if (location.hash === '#royale') openGame(7, 'XLM')
+  else if (location.hash === '#academy') openAcademy()
+  else if (location.hash === '#prices') priceChecks({ modal, btn, initial: 'XLM' })
   else if (location.hash === '#replay') openReplay()
   else if (location.hash === '#proof') proof()
   else if (location.hash === '#leaders') leaderboard({ modal, user })
 }
 window.addEventListener('hashchange', openLink)
 openLink()
-import('./plaza.js')
-  .then(({ plaza }) => (scene = plaza($('#island'), openGame, toast)))
-  .catch((err) => {
-    console.error(err)
-    $('#arrival').hidden = true
-    $('#island').classList.add('fallback')
-    set('#count', '2D mode')
-    if (!dlg.open) list()
-  })
+function enterPlaza() {
+  import('./plaza.js')
+    .then(({ plaza }) => {
+      scene = plaza($('#island'), openGame, toast)
+      friends.attach(scene)
+    })
+    .catch((err) => {
+      console.error(err)
+      $('#arrival').hidden = true
+      $('#island').classList.add('fallback')
+      if (!dlg.open) list()
+    })
+}
+// A direct invite opens the room without allocating an unused WebGL context.
+if (page === 'friends') {
+  $('#arrival').hidden = true
+  $('#island').classList.add('fallback')
+  dlg.addEventListener('close', enterPlaza, { once: true })
+} else enterPlaza()

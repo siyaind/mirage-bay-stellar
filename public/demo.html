@@ -92,25 +92,28 @@
   <body>
     <main>
       <header>
-        <h1><img width="42" src="/sun.svg" alt="" />Mirage Bay</h1>
-        <span>Stellar Testnet · 90 seconds</span>
+        <h1><img width="42" src="./sun.svg" alt="" />Mirage Bay</h1>
+        <span>Stellar Testnet · 90 seconds · English narration</span>
       </header>
       <video
         controls
         playsinline
         preload="metadata"
-        poster="/plaza.jpg"
-        aria-label="Mirage Bay walkthrough with on-screen captions, no audio"
-        src="/mirage-bay.mp4"
+        poster="./plaza.jpg"
+        aria-label="Mirage Bay walkthrough with narration and English captions"
+        src="./mirage-bay.mp4"
       >
-        <a href="/mirage-bay.mp4">Download the walkthrough</a>
+        <track kind="captions" label="English" src="./mirage-bay.vtt" srclang="en" />
+        <a href="./mirage-bay.mp4">Download the walkthrough</a>
       </video>
       <footer>
         <p>
-          Two wallets entered. A 0.078% move settled the match. Step through all three minutes and check the
-          2,000 BAY payout on Stellar Testnet.
+          Try a leverage challenge, then replay a 0.078% rise in XLM and check the 2,000 BAY payout on Stellar
+          Testnet.
         </p>
-        <nav><a href="/#replay">Replay the match</a><a class="cta" href="/#royale">Play XLM Royale →</a></nav>
+        <nav>
+          <a href="/#replay">Replay the match</a><a class="cta" href="/#academy">Try the Academy →</a>
+        </nav>
       </footer>
     </main>
   </body>

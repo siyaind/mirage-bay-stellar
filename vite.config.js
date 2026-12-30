@@ -1,10 +1,15 @@
 import { defineConfig } from 'vite'
 import { marketHandler } from './scripts/market.mjs'
-import { presence } from './scripts/presence.mjs'
+import { socialHandler, presence as relay } from './scripts/presence.mjs'
+import { openSocial } from './scripts/social-store.mjs'
 import { leaders } from './scripts/leaderboard.mjs'
-function configure({ middlewares }) {
+function configure({ middlewares, httpServer }) {
+  const store = process.env.MIRAGE_SOCIAL_URL ? null : openSocial()
+  if (store) httpServer?.once('close', () => store.close())
+  const presence = store ? socialHandler(store.dispatch) : relay
   middlewares.use('/market', marketHandler)
   middlewares.use('/presence', presence)
+  middlewares.use('/social', presence)
   middlewares.use('/leaders', leaders)
 }
 const proxy = {
@@ -17,7 +22,11 @@ const proxy = {
 }
 export default defineConfig({
   plugins: [{ name: 'resort-room', configureServer: configure, configurePreviewServer: configure }],
-  server: { proxy, fs: { deny: ['**/.local/**', '**/.env*', '**/*.{crt,pem,seed,key}', '**/.git/**'] } },
+  server: {
+    proxy,
+    watch: { ignored: ['**/target/**', '**/.local/**'] },
+    fs: { deny: ['**/.local/**', '**/.env*', '**/*.{crt,pem,seed,key}', '**/.git/**'] },
+  },
   preview: { proxy },
   build: { chunkSizeWarningLimit: 1250 },
 })

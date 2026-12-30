@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { build, places, seats, walls, pots } from './district.js'
+import { academy, build, places, seats, walls, pots } from './district.js'
 import { visitor } from './guests.js'
 import { games } from './tables.mjs'
 const $ = (q) => document.querySelector(q),
@@ -54,14 +54,16 @@ export function plaza(host, play, toast) {
       h = host.clientHeight
     renderer.setSize(w, h)
     camera.aspect = w / h
-    camera.fov = w / h < 1 ? 73 : 55
+    // Keep both pavilions in frame on landscape screens.
+    camera.fov = limit(T.MathUtils.radToDeg(2 * Math.atan(0.94 / camera.aspect)), 55, 73)
     camera.updateProjectionMatrix()
   }
   resize()
   new ResizeObserver(resize).observe(host)
-  let yaw = 0,
+  // On portrait screens start by looking at the academy entrance.
+  let yaw = camera.aspect < 1.16 ? Math.atan2(-academy[1], pos.z - academy[2]) : 0,
     pitch = -0.017,
-    face = 0,
+    face = yaw,
     first = false,
     keys = {},
     drag = null,
@@ -70,9 +72,7 @@ export function plaza(host, play, toast) {
     path = [],
     target = null,
     near = -1,
-    emote = 0,
-    sendWave = false,
-    fromMap = false
+    emote = 0
   const avatars = new Map(),
     locals = []
   for (let i = 0; i < 16; i++) {
@@ -80,38 +80,39 @@ export function plaza(host, play, toast) {
     scene.add(a.root)
     locals.push(a)
   }
-  const id = crypto.randomUUID().slice(0, 8)
-  async function heartbeat() {
-    try {
-      const users = await (
-        await fetch('/presence', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id, x: pos.x, z: pos.z, wave: sendWave }),
-        })
-      ).json()
-      sendWave = false
-      $('#count').textContent = users.length + 1 + ' online'
-      for (const [k, m] of avatars)
-        if (!users.some((v) => v.id === k)) {
-          scene.remove(m.root)
-          avatars.delete(k)
-        }
-      for (const row of users) {
-        if (!avatars.has(row.id)) {
-          const actor = visitor(1 + (parseInt(row.id.slice(0, 2), 16) % 6))
-          actor.root.position.set(row.x, 0, row.z)
-          avatars.set(row.id, actor)
-          scene.add(actor.root)
-        }
-        avatars.get(row.id).dest = row
-      }
-    } catch {
-      $('#count').textContent = 'Solo'
+
+  function visitors(users) {
+    for (const [k, actor] of avatars) {
+      if (users.some((v) => v.id === k)) continue
+      scene.remove(actor.root)
+      actor.dispose()
+      avatars.delete(k)
     }
-    setTimeout(heartbeat, document.hidden ? 7000 : 1400)
+    // Seat visitors still at the default spawn on separate spots along the
+    // promenade, so a group entering the plaza does not occupy one avatar.
+    let slot = 0
+    for (const peer of users.slice().sort((a, b) => a.id.localeCompare(b.id))) {
+      let row = peer
+      if (peer.x === 0 && peer.z === 20) {
+        const side = slot % 2 ? 1 : -1
+        row = {
+          ...peer,
+          x: side * (1.35 + 2.1 * (Math.floor(slot / 2) % 3)),
+          z: 18.4 - 1.65 * Math.floor(slot / 6),
+        }
+        slot++
+      }
+      if (!avatars.has(row.id)) {
+        const actor = visitor(1 + (parseInt(row.id.slice(0, 2), 16) % 6))
+        actor.root.position.set(row.x, 0, row.z)
+        scene.add(actor.root)
+        avatars.set(row.id, actor)
+      }
+      const actor = avatars.get(row.id)
+      if (actor.dest?.name !== row.name) actor.label(row.name)
+      actor.dest = row
+    }
   }
-  heartbeat()
   function stop() {
     path = []
     target = null
@@ -144,6 +145,8 @@ export function plaza(host, play, toast) {
     rect(2, -38, 32, 27, '#246859', 7)
     rect(-21, -12, 6, 7, '#b56a87')
     rect(15, -12, 6, 7, '#65b596')
+    rect(-21.5, -2, 16, 7, '#24666d', 4)
+    rect(5.5, -2, 16, 7, '#854265', 4)
     for (const [x, z] of pots) {
       q.fillStyle = '#439b88'
       q.beginPath()
@@ -153,7 +156,7 @@ export function plaza(host, play, toast) {
     for (let j = 0; j < places.length; j++) {
       let [, x, z] = places[j]
       if (j === 2) z = -5
-      q.fillStyle = ['#fc6b9f', '#50e4b6', '#fbd078', '#73bbef', '#c69afc', '#ff9854'][j]
+      q.fillStyle = ['#fc6b9f', '#50e4b6', '#fbd078', '#73bbef', '#c69afc', '#ff9854', '#61f4ea'][j]
       q.beginPath()
       q.arc(u(x), v(z), w * 0.041, 0, 7)
       q.fill()
@@ -161,6 +164,12 @@ export function plaza(host, play, toast) {
       q.textAlign = 'center'
       q.font = 'bold ' + w * 0.05 + 'px sans-serif'
       q.fillText(j + 1, u(x), v(z) + w * 0.017)
+    }
+    for (const actor of avatars.values()) {
+      q.fillStyle = '#74fff3'
+      q.beginPath()
+      q.arc(u(actor.dest.x), v(actor.dest.z), w * 0.012, 0, Math.PI * 2)
+      q.fill()
     }
     q.save()
     q.translate(u(pos.x), v(pos.z))
@@ -194,7 +203,10 @@ export function plaza(host, play, toast) {
     keys[k] = true
     if (!e.repeat) {
       if (k === 'c') view()
-      if (k === 'e' && near >= 0) play(near)
+      if (k === 'e') {
+        if (near === 'academy') $('#landmark button')?.click()
+        else if (near >= 0) play(near)
+      }
       if (k === ' ') jump()
       if (k === 'escape') stop()
     }
@@ -230,8 +242,24 @@ export function plaza(host, play, toast) {
         new T.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2),
         camera,
       )
-      let hit = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3())
-      if (hit && !blocked(hit.x, hit.z)) go([hit.x, hit.z], 'Walk here')
+      // Tapping a pavilion from the promenade guides the visitor to its entrance.
+      const front = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 0, 1), -3), new T.Vector3())
+      if (
+        camera.position.z > 3 &&
+        front &&
+        front.y > 0 &&
+        front.y < 7.6 &&
+        Math.abs(Math.abs(front.x) - 13.5) < 7.5
+      ) {
+        if (front.x < 0) go(academy.slice(1), academy[0])
+        else {
+          const index = front.x < 13.5 ? 7 : 8
+          go(seats[index], games[index][0])
+        }
+      } else {
+        const hit = ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3())
+        if (hit && !blocked(hit.x, hit.z)) go([hit.x, hit.z], 'Walk here')
+      }
     }
     drag = null
   }
@@ -291,8 +319,10 @@ export function plaza(host, play, toast) {
     me.pose(dt, dist ? speed : 0, air, time < emote, time)
     const inside = pos.x < -1 && pos.z < -10 && pos.z > -35
     const zone =
-      pos.x > 16 && pos.x < 36 && pos.z >= 11 && pos.z < 21
-        ? 'Trading Arena'
+      Math.abs(Math.abs(pos.x) - 13.5) < 7.6 && pos.z > -1.6 && pos.z < 6.5
+        ? pos.x < 0
+          ? academy[0]
+          : 'Trading Arena'
         : inside
           ? 'Aurora Casino'
           : pos.x > 2 && pos.z < -10
@@ -305,13 +335,18 @@ export function plaza(host, play, toast) {
                   ? 'Diamond Fountain'
                   : 'Palm Plaza'
     if ($('#zone').textContent !== zone) $('#zone').textContent = zone
-    const now = seats.findIndex(([x, z]) => Math.hypot(pos.x - x, pos.z - z) < 3.45)
+    const now =
+      Math.hypot(pos.x - academy[1], pos.z - academy[2]) < 3.45
+        ? 'academy'
+        : seats.findIndex(([x, z]) => Math.hypot(pos.x - x, pos.z - z) < 3.45)
     if (now !== near) {
       near = now
       $('#landmark').innerHTML =
-        near < 0
-          ? ''
-          : '<button data-game="' + near + '" class="gold"><kbd>E</kbd> ' + games[near][0] + '</button>'
+        near === 'academy'
+          ? '<button data-do="academy" class="gold"><kbd>E</kbd> Trading Academy</button>'
+          : near < 0
+            ? ''
+            : '<button data-game="' + near + '" class="gold"><kbd>E</kbd> ' + games[near][0] + '</button>'
     }
     let back = first ? 0 : inside ? 5.85 : 5.95
     for (let j = 0.2; j < back; j += 0.14) {
@@ -389,8 +424,9 @@ export function plaza(host, play, toast) {
     stop,
     go,
     map,
+    visitors,
+    position: pos,
     wave() {
-      sendWave = true
       emote = performance.now() * 0.001 + 2.3
     },
   }

@@ -1,4 +1,6 @@
 .local/
+*.sqlite*
+*.db
 .vercel/
 node_modules/
 **/target/

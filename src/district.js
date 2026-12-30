@@ -1,12 +1,14 @@
 import * as T from 'three'
 import { games } from './tables.mjs'
+export const academy = ['Trading Academy', -13.5, 3]
 export const places = [
   ['Aurora Casino', -18, -19],
   ['Royal Derby', 18, -16],
   ['Diamond Fountain', 0, 1],
   ['Marina Walk', 0, 32],
   ['Sunset Point', 0, -39],
-  ['Trading Arena', 26, 19],
+  ['Trading Arena', 10, 3],
+  academy,
 ]
 export const seats = [
   [18, -16],
@@ -16,11 +18,19 @@ export const seats = [
   [-11, -16.5],
   [-18, -26],
   [-12, -25],
-  [22, 16],
-  [30, 16],
+  [10, 3],
+  [17, 3],
 ]
 export const walls = [
-  [26, 11, 18, 1],
+  // The two teaching pavilions have open fronts facing the promenade.
+  ...[-1, 1].flatMap((s) => [
+    [s * 13.5, -0.6, 15.5, 2.6],
+    [s * 6, 0.5, 0.5, 4.1],
+    [s * 21, 0.5, 0.5, 4.1],
+  ]),
+  [13.5, 2.2, 0.45, 0.45],
+  [-18.8, 0.8, 3.8, 3.4],
+  [-8.2, 0.8, 3.8, 3.4],
   [-35, -23, 1, 25],
   [-1.9, -23, 0.8, 25],
   [-18, -35, 34, 1],
@@ -39,7 +49,7 @@ export const walls = [
   [-18, -28, 4.6, 2.2],
 ]
 export const pots = [[0, -5, 3.85]]
-for (let s of [-1, 1]) for (let z of [6, 16, 26]) pots.push([s * (z === 6 ? 19.3 : 8.8), z, 1.65])
+for (let s of [-1, 1]) for (let z of [6, 16, 26]) pots.push([s * (z === 6 ? 21.5 : 8.8), z, 1.65])
 export function build(scene) {
   const pi = Math.PI,
     gold = 0xffbc66,
@@ -365,12 +375,13 @@ export function build(scene) {
   }
   for (const [x, z] of pots.slice(1)) planter(x, z, 8.8)
   for (let side of [-1, 1]) {
-    for (let x of [6.6, 14, 27, 34]) {
-      planter(side * x, -2.7, 6.6)
-      pots.push([side * x, -2.7, 1.7])
+    for (let x of [8, 14, 27, 34]) {
+      const z = x < 20 ? -4.5 : -2.7
+      planter(side * x, z, 6.6)
+      pots.push([side * x, z, 1.7])
     }
     for (let i = 0; i < 7; i++) {
-      const x = side * (i === 2 ? 7.56 : i < 3 ? 4.35 : 6.65),
+      const x = side * (i === 3 ? 8.75 : i === 2 ? 3.58 : i < 3 ? 4.35 : 6.65),
         z = 1 + i * 5.3
       shadow(x, z + 0.48, 0.7, 2.4)
       c(x, 1.6, z, 0.066, 3.2, black)
@@ -380,7 +391,7 @@ export function build(scene) {
       c(x, 3.61, z, 0.26, 0.079, black)
       ball(x, 3.73, z, 0.117, gold)
       flare(x, 3.27, z, 1.38)
-      if (i % 2 === 0) {
+      if (i > 0 && i % 2 === 0) {
         shadow(side * 12.6, z + 0.8, 4.4, 2.6)
         for (let k = 0; k < 4; k++) {
           b(side * 12.6, 0.56, z + k * 0.158, 2.85, 0.08, 0.14, 0x9b4626)
@@ -390,34 +401,199 @@ export function build(scene) {
       }
     }
   }
-  // Trading Arena by the east promenade
-  b(26, 3.4, 11, 18, 6.8, 1, blue)
-  sign('TRADING ARENA', 26, 5.7, 11.54, 14.8, 1.55, gold, black, true)
-  for (let x of [17.2, 26, 34.8]) {
-    c(x, 3.4, 11.55, 0.12, 6.9, gold, true)
-    ball(x, 6.95, 11.55, 0.2, honey, true)
+  // Two walk-in pavilions face Palm Plaza. The academy's open book and
+  // arena's rising chart are also recognizable at a distance.
+  function marquee(academy) {
+    return canvas(1536, 408, (q, w, h) => {
+      const color = academy ? '#57fadd' : '#ff618e'
+      const backdrop = q.createLinearGradient(0, 0, 0, h)
+      backdrop.addColorStop(0, academy ? '#103944' : '#442039')
+      backdrop.addColorStop(1, '#17142d')
+      q.fillStyle = backdrop
+      q.fillRect(0, 0, w, h)
+      q.lineWidth = 4
+      q.strokeStyle = '#ffd28d'
+      q.strokeRect(12, 12, w - 24, h - 24)
+      for (const side of [-1, 1]) {
+        for (let i = -1; i <= 1; i++)
+          q.fillRect(w / 2 + side * 358, 88 + i * 13, side * (318 - 58 * Math.abs(i)), 3)
+      }
+      q.textAlign = 'center'
+      q.textBaseline = 'middle'
+      q.font = 'bold 88px Arial'
+      q.letterSpacing = '24px'
+      q.fillStyle = '#ffe3ab'
+      q.fillText('TRADING', w / 2 + 12, 96)
+      q.font = 'bold 267px Arial'
+      q.letterSpacing = academy ? '12px' : '40px'
+      const label = academy ? 'ACADEMY' : 'ARENA'
+      const center = w / 2 + (academy ? 6 : 20)
+      q.shadowBlur = 27
+      q.shadowColor = q.strokeStyle = color
+      q.lineWidth = 9
+      for (let i = 0; i < 3; i++) q.strokeText(label, center, 264, 1380)
+      q.shadowBlur = 0
+      q.strokeStyle = '#fff6e8'
+      q.lineWidth = 3.5
+      q.strokeText(label, center, 264, 1380)
+    })
   }
+  function crestArt(academy) {
+    return canvas(384, 384, (q) => {
+      q.translate(192, 192)
+      q.fillStyle = '#17142d'
+      q.strokeStyle = '#ffd385'
+      q.lineWidth = 7
+      q.beginPath()
+      q.arc(0, 0, 185, 0, 2 * pi)
+      q.fill()
+      q.stroke()
+      q.beginPath()
+      q.arc(0, 0, 169, 0, 2 * pi)
+      q.lineWidth = 2
+      q.stroke()
+      q.strokeStyle = academy ? '#66ffdd' : '#ff738e'
+      q.shadowColor = q.strokeStyle
+      q.shadowBlur = 14
+      q.lineWidth = 10
+      q.lineCap = q.lineJoin = 'round'
+      if (academy) {
+        for (const s of [-1, 1]) {
+          q.beginPath()
+          q.moveTo(0, 80)
+          q.lineTo(0, -37)
+          q.quadraticCurveTo(50 * s, -69, 107 * s, -55)
+          q.lineTo(107 * s, 57)
+          q.quadraticCurveTo(47 * s, 45, 0, 80)
+          q.stroke()
+          q.beginPath()
+          q.moveTo(0, 102)
+          q.quadraticCurveTo(62 * s, 67, 132 * s, 84)
+          q.lineTo(132 * s, -33)
+          q.stroke()
+        }
+        q.fillStyle = '#ffe2a0'
+        q.fillRect(-4, -131, 8, 51)
+        q.fillRect(-29, -110, 58, 8)
+      } else {
+        q.beginPath()
+        q.moveTo(-111, 38)
+        q.lineTo(-51, -27)
+        q.lineTo(0, 8)
+        q.lineTo(101, -94)
+        q.lineTo(46, -94)
+        q.moveTo(101, -94)
+        q.lineTo(101, -39)
+        q.stroke()
+        q.shadowBlur = 0
+        q.fillStyle = '#ffe2a0'
+        for (let i = 0; i < 4; i++) q.fillRect(-96 + i * 52, 96, 34, [-43, -72, -61, -125][i])
+      }
+    })
+  }
+  for (const side of [-1, 1]) {
+    const academy = side < 0,
+      x = side * 13.5,
+      accent = academy ? aqua : hot,
+      wall = academy ? 0x13344b : 0x371b42
+    shadow(x, 2.6, 22, 6)
+    b(x, 2.15, -0.6, 15.5, 4.3, 2.6, wall)
+    b(x, 4.29, 0.55, 15.8, 0.4, 5.35, blue)
+    for (let i = 0; i < 3; i++) {
+      const w = 16 - i * 1.27,
+        y = 4.58 + i * 0.87
+      b(x, y + 0.41, 0.3, w, 0.87, 4.9, wall)
+      for (let k = 0; k < 2; k++) b(x, y + 0.1 + k * 0.24, 0.3, w + 0.09, 0.065, 5, k ? accent : gold, true)
+    }
+    b(x, 5.87, 2.92, 12.59, 3.35, 0.42, blue)
+    panel(x, 5.87, 3.14, 12.6, 3.35, marquee(academy))
+    panel(x, 8.68, 2.65, 3.56, 3.56, crestArt(academy), 0, false, true)
+    for (const s of [-1, 1]) {
+      b(x + s * 7.5, 2.1, 0.45, 0.5, 4.2, 4.1, wall)
+      for (let j = 0; j < 3; j++) {
+        const px = x + s * (7.62 - 0.26 * j)
+        c(px, 2.08, 2.38, 0.12, 4.18, j === 1 ? accent : gold, true)
+        c(px, 0.25, 2.38, 0.15, 0.5, 0x95495b)
+      }
+      for (let j = 0; j < 5; j++) {
+        const px = x + s * (1.2 + j * 0.84)
+        const top = 8.46 - j * 0.31
+        b(px, (top + 6) / 2, 1.96, 0.75, top - 6, 0.35, wall)
+        b(px, top, 1.96, 0.75, 0.07, 0.39, gold, true)
+        b(px, (top + 6) / 2, 2.15, 0.09, top - 6, 0.05, accent, true)
+      }
+    }
+    for (let j = -17; j <= 17; j++) ball(x + j * 0.42, 4.25, 3.26, 0.067, honey, true)
+    for (let j = -3; j <= 3; j++) b(x + j * 2, 4.06, 0.47, 0.045, 0.04, 4, honey, true)
+    b(x, 0.055, 2.17, 14.7, 0.01, 7.1, wall, true)
+    for (const s of [-1, 1]) {
+      b(x, 0.07, 2.17 + s * 3.4, 14.45, 0.01, 0.055, gold, true)
+      b(x + s * 7.2, 0.07, 2.17, 0.055, 0.01, 6.8, gold, true)
+    }
+  }
+  // Academy reading room with bookshelves and a central lesson board.
+  for (const side of [-1, 1]) {
+    const x = -13.5 + side * 5.3
+    b(x, 2.03, 0.3, 3.9, 4.06, 3.2, blue)
+    for (let row = 0; row < 5; row++) {
+      const y = 0.52 + 0.68 * row
+      b(x, y, 2.13, 3.83, 0.085, 0.49, 0x9c584b)
+      b(x, y, 2.38, 3.8, 0.03, 0.02, gold, true)
+      for (let k = 0; k < 15; k++) {
+        const height = 0.37 + ((row + k * 9) % 5) * 0.049
+        const color = [0x9e405e, 0x64c7bd, 0xf2be7a, 0xce6774, 0x7e87c3][(k + row * 7) % 5]
+        b(x - 1.65 + k * 0.23, y + height / 2 + 0.05, 2.13, 0.21, height, 0.36, color)
+      }
+    }
+    c(x - side * 1.87, 2.04, 2.25, 0.15, 4.08, gold, true)
+    b(x - side * 1.87, 2.04, 2.41, 0.07, 4.08, 0.04, aqua, true)
+  }
+  sign('Learn leverage', -13.5, 3.42, 2.19, 6.1, 0.98, gold, jade, true)
+  const lesson = canvas(780, 366, (q, w, h) => {
+    q.fillStyle = '#133c40'
+    q.fillRect(0, 0, w, h)
+    q.strokeStyle = '#ffc673'
+    q.lineWidth = 7
+    q.strokeRect(5, 5, w - 10, h - 10)
+    q.fillStyle = '#fff4c4'
+    q.font = 'bold 36px Arial'
+    q.fillText('Move to liquidation', 50, 75)
+    for (const [y, label, move, width, color] of [
+      [160, '500×', '0.20%', 350, '#62f8d6'],
+      [265, '2,000×', '0.05%', 87.5, '#ff7998'],
+    ]) {
+      q.fillStyle = '#fff'
+      q.fillText(label, 50, y + 11)
+      q.fillStyle = color
+      q.fillRect(213, y - 19, width, 38)
+      q.fillText(move, 605, y + 11)
+    }
+  })
+  panel(-13.7, 1.67, 0.73, 5.1, 2.39, lesson)
+  // Arena practice bays, each with a distinct entry mat and candlestick display.
+  c(13.5, 2.04, 2.2, 0.2, 4.08, gold, true)
   for (const i of [7, 8]) {
     const x = seats[i][0],
       tint = i === 7 ? hot : aqua
-    sign(games[i][0], x, 3.9, 11.57, 7.2, 1.15, tint)
-    for (let j = -6; j <= 6; j++) {
-      const y = 2 + Math.sin(j * 0.61 + i) * 0.52
-      const color = Math.cos(j * 0.61 + i) > 0 ? aqua : hot
-      b(x + 0.51 * j, y, 11.55, 0.29, 0.48, 0.08, color, true)
-      b(x + 0.51 * j, y, 11.55, 0.04, 0.91, 0.08, color, true)
+    sign(games[i][0], x, 3.42, 2.19, 6.3, 0.98, gold, blue, true)
+    // Illustrative candlesticks along the back walls.
+    const levels =
+      i === 7
+        ? [4, 3, 5, 7, 6, 9, 13, 14, 11, 12, 9, 6, 7, 2]
+        : [10, 13, 9, 7, 8, 5, 2, 6, 5, 8, 11, 9, 12, 14]
+    b(x, 1.6, 0.75, 6.8, 2.6, 0.12, blue, true)
+    for (let j = 0; j < 5; j++) b(x, 0.55 + j * 0.52, 0.86, 6.64, 0.017, 0.03, 0x473052, true)
+    for (let j = 0; j < levels.length - 1; j++) {
+      const open = levels[j],
+        close = levels[j + 1]
+      const px = x + (j - 6) * 0.43 + 0.31
+      const y = 0.55 + (open + close) * 0.068
+      const h = Math.abs(close - open) * 0.136
+      const color = close > open ? aqua : hot
+      b(px, y, 0.94, 0.28, h, 0.08, color, true)
+      b(px, y, 0.94, 0.05, h + 0.37, 0.08, color, true)
     }
-    for (let y of [0.16, 0.49, 6.72]) b(x, y, 11.6, 7.7, 0.065, 0.1, tint, true)
-    panel(x, 0.028, 15, 6.9, 6, carpetArena(), 0, true)
-    function carpetArena() {
-      return canvas(128, 128, (q) => {
-        q.fillStyle = '#281c41'
-        q.fillRect(0, 0, 128, 128)
-        q.strokeStyle = i === 7 ? '#ff5485' : '#42ffdd'
-        q.lineWidth = 2
-        q.strokeRect(4, 4, 120, 120)
-      })
-    }
+    for (let s of [-1, 1]) b(x + 3.26 * s, 0.083, 2.31, 0.064, 0.02, 6.41, tint, true)
   }
   // Aurora
   const ax = -18
@@ -451,11 +627,12 @@ export function build(scene) {
     for (let l = 0; l < 5; l++) b(x, 5.34 + l * 0.52, -10.61, 13.8, 0.067, 0.13, l % 2 ? gold : hot, true)
   }
   b(ax, 6.8, -11.5, 34, 3, 1.1, blue)
-  for (let j = -23; j <= 23; j++) {
+  for (let j = -20; j <= 20; j++) {
     let h = 2 + Math.max(0, 11 - Math.abs(j) * 0.69)
-    b(ax + j * 0.57, 7.3 + h / 2, -13, 0.52, h, 0.83, blue)
-    b(ax + j * 0.57, 7.3 + h / 2, -12.55, 0.114, h, 0.1, Math.abs(j) % 4 ? hot : aqua, true)
-    b(ax + j * 0.57, 7.3 + h, -12.6, 0.35, 0.12, 0.6, gold, true)
+    const x = -22.5 + j * 0.57
+    b(x, 7.3 + h / 2, -13, 0.52, h, 0.83, blue)
+    b(x, 7.3 + h / 2, -12.55, 0.114, h, 0.1, Math.abs(j) % 4 ? hot : aqua, true)
+    b(x, 7.3 + h, -12.6, 0.35, 0.12, 0.6, gold, true)
   }
   const deco = canvas(1024, 518, (ctx, w, h) => {
     ctx.translate(w / 2, h)
@@ -483,10 +660,8 @@ export function build(scene) {
       ctx.fillRect(-Math.sqrt(218 ** 2 - y * y), y, 2 * Math.sqrt(218 ** 2 - y * y), 11)
     }
   })
-  panel(ax, 13.56, -11.75, 14.2, 7.15, deco, 0, false, true)
-  b(ax, 9, -11.24, 21, 4.8, 1.4, black)
-  sign('AURORA', ax, 9.3, -10.49, 20.96, 4.32, hot)
-  sign('CASINO', ax, 6.01, -10.3, 12.85, 1.97, aqua)
+  panel(-21.9, 13.56, -11.75, 14.2, 7.15, deco, 0, false, true)
+  sign('AURORA CASINO', ax, 6.8, -10.3, 16.6, 2.67, hot)
   for (let s of [-1, 1])
     for (let i = 0; i < 3; i++) {
       const x = ax + s * (3.69 + i * 0.48)
@@ -610,7 +785,7 @@ export function build(scene) {
       b(x + j * 1.82, 2.04, -10.86, 0.06, 2.21, 0.1, gold, true)
       b(x + j * 1.82, 2.89, -10.86, 1.76, 0.13, 0.1, 0x88d0bc, true)
     }
-    sign(s < 0 ? 'TICKETS' : 'CLUB PASS', x, 3.97, -10.91, 9.3, 1.13, gold, jade, true)
+    sign(s < 0 ? 'TICKETS' : 'CLUB PASS', x - s, 3.97, -10.91, 6.8, 1.13, gold, jade, true)
     for (let side of [-1, 1])
       for (let k = 0; k < 3; k++)
         b(x + side * (5.1 + 0.26 * k), 2.58, -10.81, 0.13, 5.1, 0.14, k % 2 ? aqua : gold, true)
@@ -621,7 +796,7 @@ export function build(scene) {
   }
   b(dx, 6.6, -11.84, 31, 3, 2, jade)
   for (let h of [5.05, 5.34, 8.18]) b(dx, h, -10.68, 31, 0.062, 0.08, gold, true)
-  sign('ROYAL DERBY', dx, 6.84, -10.77, 23.47, 2.48, gold, blue, true)
+  sign('ROYAL DERBY', dx, 6.84, -10.77, 20, 2.48, gold, blue, true)
   for (let k = -38; k <= 38; k++) ball(dx + k * 0.395, 5.54, -10.67, 0.074, honey, true)
   const crest = canvas(512, 512, (q) => {
     q.fillStyle = '#17203a'
@@ -636,7 +811,7 @@ export function build(scene) {
     q.font = '400px Georgia'
     q.fillText('♞', 256, 385)
   })
-  panel(18, 10.39, -11.32, 5.7, 5.7, crest, 0, false, true)
+  panel(18, 9.16, -11.32, 3.2, 3.2, crest, 0, false, true)
   // Racecourse and grandstand
   const turf = canvas(1024, 512, (q) => {
     q.fillStyle = '#19765c'

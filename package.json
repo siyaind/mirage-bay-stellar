@@ -8,12 +8,17 @@
     "start": "npm run dev",
     "build": "vite build",
     "preview": "vite preview",
+    "multiplayer:server": "node scripts/social-server.mjs",
+    "test:multiplayer": "npm run build && node scripts/multiplayer-test.mjs",
     "deploy": "node scripts/deploy.mjs",
     "smoke": "node scripts/smoke.mjs",
     "verify": "node scripts/verify.mjs",
     "arena:build": "cargo build --locked --manifest-path arena/Cargo.toml --target-dir contract/target --release --target wasm32v1-none",
     "arena:deploy": "node scripts/deploy-arena.mjs",
     "arena:smoke": "node scripts/arena-smoke.mjs",
+    "pilot:report": "node scripts/pilot-report.mjs",
+    "oracle:build": "cargo build --locked --manifest-path arena-v2/Cargo.toml --target-dir contract/target --release --target wasm32v1-none",
+    "oracle:test": "cargo test --locked --manifest-path arena-v2/Cargo.toml -j 1",
     "test:ui": "playwright test tests --workers=1"
   },
   "keywords": [],
@@ -23,10 +28,13 @@
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^17.5.0",
+    "@vercel/functions": "^4.0.9",
     "lucide": "^1.93.0",
+    "pg": "^8.23.1",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.0",
     "prettier": "^3.10.3",
     "vite": "^8.4.4"

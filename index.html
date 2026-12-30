@@ -4,15 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#0c111d" />
-    <title>Mirage Bay · XLM Trading Games on Stellar Testnet</title>
+    <title>Mirage Bay · Learn leverage on Stellar Testnet</title>
     <meta
       name="description"
-      content="Play Liquidation Royale and Bull vs Bear in a 3D Stellar Testnet arcade. Practice without a wallet or replay a settled XLM match."
+      content="Predict which positions survive, practice without a wallet and check a recorded XLM payout on Stellar Testnet. Free simulated trading games for newcomers."
     />
     <meta property="og:title" content="Mirage Bay · Stellar Testnet" />
     <meta
       property="og:description"
-      content="Choose a side, survive the next candle, and check the result on Stellar."
+      content="XLM rose just 0.078%. Could your position survive? Learn how leverage works and verify a payout on Stellar."
     />
     <meta property="og:image" content="https://mirage-bay-stellar.vercel.app/plaza.jpg" />
     <link rel="icon" href="/sun.svg" />
@@ -24,7 +24,9 @@
       <div><small>Mirage Bay</small><b id="zone">Palm Plaza</b></div>
     </div>
     <div class="hud tools">
-      <div class="people"><i data-lucide="users"></i><span id="count">Solo</span></div>
+      <button id="friends-button" class="people" data-do="friends" aria-label="Play with friends" title="Play with friends">
+        <i data-lucide="users"></i><span>Friends<small id="count">Connecting</small></span>
+      </button>
       <button id="account" data-do="account"></button>
       <button id="sound" data-do="sound" aria-label="Enable sounds"><i data-lucide="volume-x"></i></button>
       <button id="camera" data-do="view" aria-label="First person"><i data-lucide="camera"></i></button>
@@ -52,7 +54,8 @@
         <i data-lucide="trophy"></i>
       </button>
       <button data-do="games" class="hud"><i data-lucide="gamepad-2"></i>Games <kbd>G</kbd></button>
-      <button data-do="royale" class="gold"><i data-lucide="zap"></i>Play XLM Royale</button>
+      <button data-do="royale" class="hud"><i data-lucide="zap"></i>XLM Royale</button>
+      <button data-do="academy" class="gold"><i data-lucide="graduation-cap"></i>Start a challenge</button>
     </div>
     <div id="arrival"><img src="/sun.svg" alt="" />Mirage Bay</div>
     <dialog id="pop" aria-labelledby="title"></dialog>

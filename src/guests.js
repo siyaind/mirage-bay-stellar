@@ -145,5 +145,39 @@ export function visitor(index = 0) {
       elbow.rotation.x = 0.14 + pace * 0.55
     }
   }
-  return { root, pose, body }
+  // Geometry and clothing are shared. Each remote visitor owns its name tag and shadow.
+  let tag
+  function clearTag() {
+    if (!tag) return
+    root.remove(tag)
+    tag.material.map.dispose()
+    tag.material.dispose()
+  }
+  function label(name) {
+    clearTag()
+    const c = document.createElement('canvas')
+    c.width = 384
+    c.height = 72
+    const ctx = c.getContext('2d')
+    ctx.fillStyle = '#0a142ce6'
+    ctx.beginPath()
+    ctx.roundRect(0, 0, 384, 72, 32)
+    ctx.fill()
+    ctx.fillStyle = '#98ffdc'
+    ctx.font = 'bold 34px sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(name, 192, 48, 348)
+    const map = new T.CanvasTexture(c)
+    map.colorSpace = T.SRGBColorSpace
+    tag = new T.Sprite(new T.SpriteMaterial({ map, depthWrite: false }))
+    tag.scale.set(1.92, 0.36, 1)
+    tag.position.y = 2.17
+    root.add(tag)
+  }
+  function dispose() {
+    clearTag()
+    shade.geometry.dispose()
+    shade.material.dispose()
+  }
+  return { root, pose, body, label, dispose }
 }

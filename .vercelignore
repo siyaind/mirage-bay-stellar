@@ -1,4 +1,6 @@
 .local/
+*.sqlite*
+*.db
 .vercel/
 .env*
 *.key
@@ -12,6 +14,7 @@ playwright-report/
 node_modules/
 tests/
 arena/
+arena-v2/
 contract/
 submission/
 scripts/demo*

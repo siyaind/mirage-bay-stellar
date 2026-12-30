@@ -1,0 +1,96 @@
+WEBVTT
+
+00:00:00.320 --> 00:00:04.980
+How do you lose an entire position
+when the price barely moves?
+
+00:00:05.160 --> 00:00:08.230
+That's the question behind Mirage Bay,
+
+00:00:08.300 --> 00:00:10.900
+a trading game built on Stellar.
+
+00:00:11.050 --> 00:00:13.200
+Let's start at the Academy.
+
+00:00:13.320 --> 00:00:15.310
+Two players think the price will fall.
+
+00:00:15.400 --> 00:00:17.620
+Which one's in trouble if it goes up?
+
+00:00:18.100 --> 00:00:20.750
+I'm picking the one who used more leverage.
+
+00:00:20.880 --> 00:00:23.140
+And look how little room they've got.
+
+00:00:23.320 --> 00:00:25.550
+At 2,000 times leverage,
+
+00:00:25.590 --> 00:00:29.660
+a rise of just 0.05% wipes them out.
+
+00:00:29.850 --> 00:00:33.900
+Cut the leverage in half,
+and they can survive the move.
+
+00:00:34.160 --> 00:00:35.710
+Let's try a round.
+
+00:00:36.100 --> 00:00:38.180
+I'll go short on XLM.
+
+00:00:38.350 --> 00:00:41.570
+In practice, I'm up against 19 bots.
+
+00:00:41.680 --> 00:00:46.390
+The prices are simulated, so I can
+experiment without connecting a wallet.
+
+00:00:46.600 --> 00:00:50.600
+After the round, I can see exactly
+what happened to my position.
+
+00:00:50.700 --> 00:00:53.720
+Now let's look at a real Testnet match.
+
+00:00:54.040 --> 00:00:56.920
+Two wallets put in 1,000 game credits each.
+
+00:00:57.000 --> 00:00:59.400
+For two minutes, nothing happens.
+
+00:00:59.580 --> 00:01:03.350
+Then, right here, the price jumps
+almost eight hundredths of a percent.
+
+00:01:03.400 --> 00:01:05.100
+The short gets liquidated.
+
+00:01:05.240 --> 00:01:07.740
+But what if they'd used less leverage?
+
+00:01:07.840 --> 00:01:11.680
+They'd have stayed in the game,
+even though the long still wins.
+
+00:01:12.040 --> 00:01:13.740
+Where did those credits go?
+
+00:01:13.880 --> 00:01:17.320
+Here's the winning transaction
+on Stellar's Testnet.
+
+00:01:17.460 --> 00:01:19.980
+The contract paid out the full 2,000.
+
+00:01:20.060 --> 00:01:24.130
+One operator signs the prices,
+and you can inspect the feed here.
+
+00:01:24.370 --> 00:01:26.290
+Think you've got the hang of it?
+
+00:01:26.360 --> 00:01:29.570
+Try today's challenge at Mirage Bay.

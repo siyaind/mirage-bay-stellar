@@ -1,6 +1,7 @@
 import snapshot from '../proof/round-xlm.json'
 import saved from '../proof/arena-xlm.json'
-import { standings } from './arena-rules.mjs'
+import { simulateShort } from './lesson.mjs'
+import { leverage, standings } from './arena-rules.mjs'
 import { usd } from './arena-markets.mjs'
 import { fmt } from './tables.mjs'
 
@@ -22,8 +23,10 @@ export function replay({ modal, btn, short, verifyRow }) {
         .map((_, i) => '<button class="outline" data-minute="' + i + '">Minute ' + (i + 1) + '</button>')
         .join('') +
       '</div><div id="replayFrame" aria-live="polite"></div></div>' +
+      '<div class="replayActions">' +
       btn('verifyReplay', 'Check winning receipt ↗', 'gold block') +
-      btn('royale', 'Play XLM Royale', 'outline block'),
+      btn('royale', 'Play XLM Royale', 'outline block') +
+      '</div>',
   )
   const root = document.getElementById('recording')
   const winner = outcomes.find((r) => r.value > 0)
@@ -50,7 +53,9 @@ export function replay({ modal, btn, short, verifyRow }) {
       '<div class="track"><div style="width:' +
       (100 * (i + 1)) / bars.length +
       '%"></div></div>' +
-      '<div class="between"><span>Low ' +
+      '<div class="between"><span>Entry ' +
+      usd(open, 'XLM') +
+      '</span><span>Low ' +
       usd(low, 'XLM') +
       '</span><span>High ' +
       usd(high, 'XLM') +
@@ -78,11 +83,54 @@ export function replay({ modal, btn, short, verifyRow }) {
           )
         })
         .join('') +
-      '</div>'
+      '</div>' +
+      (last
+        ? '<section id="whatIf"><div class="between"><b>What if I changed the short?</b><span class="fine">Simulation only</span></div>' +
+          '<div class="multipliers" role="group" aria-label="Simulate short leverage">' +
+          leverage
+            .map((n) => '<button class="pick" data-what="' + n + '">' + fmt(n) + '×</button>')
+            .join('') +
+          '</div><div id="whatIfResult"></div></section>'
+        : '')
+    if (last) simulate(2000)
+  }
+  function simulate(multiple) {
+    const result = simulateShort(seats, bars, multiple)
+    for (const b of root.querySelectorAll('[data-what]')) {
+      const selected = Number(b.dataset.what) === multiple
+      b.classList.toggle('on', selected)
+      b.setAttribute('aria-pressed', selected)
+    }
+    const shade = result.out ? 'rose' : 'mint'
+    const scale = 100 / 0.215
+    root.querySelector('#whatIfResult').innerHTML =
+      '<div class="between"><b class="' +
+      shade +
+      '">' +
+      (result.out ? 'Liquidated' : 'Survives') +
+      ' · +' +
+      result.move.toFixed(3) +
+      '%</b><b style="color:var(--gold)">Limit +' +
+      result.limit.toFixed(2) +
+      '%</b></div>' +
+      '<div class="leverageMeter" aria-hidden="true"><div class="' +
+      shade +
+      '" style="width:' +
+      scale * result.move +
+      '%"></div><i style="left:' +
+      scale * result.limit +
+      '%"></i></div>' +
+      '<p>' +
+      (result.out
+        ? 'The minute 3 high crossed the limit.'
+        : 'The high stayed below the limit, but the long still had more equity.') +
+      ' The receipt always shows the original 2,000× short.</p>'
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-minute]')
     if (b) frame(Number(b.dataset.minute))
+    const pick = e.target.closest('[data-what]')
+    if (pick) simulate(Number(pick.dataset.what))
   })
   frame(bars.length - 1)
 }

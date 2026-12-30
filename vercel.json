@@ -17,6 +17,10 @@
       "destination": "/api/presence"
     },
     {
+      "source": "/social",
+      "destination": "/api/presence"
+    },
+    {
       "source": "/rpc",
       "destination": "https://soroban-testnet.stellar.org/"
     },

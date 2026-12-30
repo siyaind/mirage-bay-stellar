@@ -1,3 +1,5 @@
+import { recordPractice } from './academy.js'
+import { roundLesson } from './lesson.mjs'
 import { lobby, trade } from './arena-net.mjs'
 import { duration, labels, leverage, practice, stake, standings, ticket } from './arena-rules.mjs'
 import { games, fmt } from './tables.mjs'
@@ -38,7 +40,7 @@ const tag = (act, text, cls = '', disabled = false) =>
   '>' +
   text +
   '</button>'
-function graph(rows, open, symbol) {
+export function graph(rows, open, symbol) {
   if (!rows.length) return '<div class="noFeed">Connecting to ' + symbol + '/USD…</div>'
   const data = rows.slice(-28)
   const hi = Math.max(open, ...data.map((x) => x[2])),
@@ -159,7 +161,7 @@ export function createArena({
         (royale ? 'active' : '') +
         '">Liquidation Royale</button><button data-game="8" class="' +
         (!royale ? 'active' : '') +
-        '">Bull vs Bear</button><button data-do="games">All games</button><button data-do="leaders">Leaderboard</button><button data-do="proof">Proof Center</button><button data-do="replay" class="replayLink">▶ XLM replay</button></div>' +
+        '">Bull vs Bear</button><button data-do="academy">Academy</button><button data-do="games">All games</button><button data-do="leaders">Leaderboard</button><button data-do="proof">Proof Center</button><button data-do="replay" class="replayLink">▶ XLM replay</button></div>' +
         '<div id="market" class="lounge"><div><section class="ticker">' +
         switcher(symbol) +
         '<div id="quote"></div><div id="graph"></div><div id="feedline"></div><div id="myScore"></div></section><div id="pool"></div></div>' +
@@ -271,8 +273,12 @@ export function createArena({
         (demo
           ? 'Practice · simulated prices'
           : feed
-            ? 'Kraken · ' + (active.length ? 'Round' : 'Latest minute')
-            : 'Feed unavailable · retrying') +
+            ? '<button class="feedButton" data-do="' +
+              (symbol === 'BTC' ? 'pricesBTC' : 'prices') +
+              '">Kraken · Price checks ↗</button>'
+            : '<button class="feedButton" data-do="' +
+              (symbol === 'BTC' ? 'pricesBTC' : 'prices') +
+              '">Feed unavailable · Check prices ↗</button>') +
         '</span><span>' +
         (open ? 'Open ' + usd(open, symbol) : '') +
         '</span></div>',
@@ -315,7 +321,7 @@ export function createArena({
     let cta = ''
     if (!demo) {
       cta = !player()
-        ? '<button class="outline block" data-do="join">Claim 10,000 BAY on Testnet</button>'
+        ? '<button class="outline block" data-do="join">Get 10,000 free BAY · Testnet</button>'
         : !joined && player().balance < cost
           ? '<button class="gold block" data-do="cash">Open cashier</button>'
           : tag(
@@ -350,6 +356,11 @@ export function createArena({
         : joined
           ? ''
           : tag('train', 'Practice with bots', player() ? 'outline block' : 'gold block') +
+            '<button data-do="friends" data-mode="' +
+            game +
+            '" data-market="' +
+            symbol +
+            '" class="outline block">Play with friends</button>' +
             (!player()
               ? '<div class="practiceNote">No wallet needed · ' + (royale ? '18' : '6') + ' seconds</div>'
               : ''),
@@ -376,14 +387,24 @@ export function createArena({
             '</strong></div>'
         : '',
     )
-    if (finished)
+    if (finished) {
+      if (!demo.recorded) {
+        recordPractice()
+        demo.recorded = true
+      }
       put(
         'paid',
         '<div class="banner">Practice complete · ' +
           (me.paid ? 'You received ' + fmt(me.paid) + ' points' : 'No payout') +
-          ' · No BAY used</div>',
+          ' · No BAY used<p>' +
+          roundLesson(game, me, board, active) +
+          '</p>' +
+          (royale
+            ? '<button class="practiceTip" data-do="replay">Try the XLM what-if replay →</button>'
+            : '<button class="practiceTip" data-do="academy">Try the daily challenge →</button>') +
+          '</div>',
       )
-    else put('paid', receipt)
+    } else put('paid', receipt)
     const list = board
       .sort((a, b) => b.score - a.score)
       .map(

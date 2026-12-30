@@ -31,10 +31,31 @@ export function compare(kraken, coinbase, now, symbol = defaultMarket) {
     const alt = ref.get(t)
     if (i < bars.length - 1 && now >= t + 65 && alt > 0 && Math.abs(alt - c) * 100 <= c) final.push(b)
   }
-  return { bars, final }
+  return { bars, final, reference: bars.map(([t]) => [t, ref.get(t) ?? null]) }
 }
 let signer
 const feeds = new Map(symbols.map((s) => [s, { until: 0, signed: new Map() }]))
+const coinbaseUrl = (symbol, end) =>
+  'https://api.exchange.coinbase.com/products/' +
+  symbol +
+  '-USD/candles?granularity=60&start=' +
+  (end - 2180) +
+  '&end=' +
+  end
+
+// Older public feeds carry signed Kraken prices but no Coinbase display data.
+// Only request a separate cross-check when a visitor opens the dashboard.
+async function withReference(feed, symbol) {
+  if (feed.reference) return feed
+  try {
+    const end = Math.floor(Date.now() / 10000) * 10
+    const rows = await get(coinbaseUrl(symbol, end))
+    const scale = 10 ** marketFor(symbol).digits
+    return { ...feed, reference: rows.map((r) => [r[0], Math.round(Number(r[4]) * scale)]) }
+  } catch {
+    return feed
+  }
+}
 async function get(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(9500) })
   if (!response.ok) throw Error('Price feed unavailable')
@@ -48,7 +69,6 @@ export async function quotes(symbol = defaultMarket) {
   feed.until = Date.now() + 6500
   feed.cache = (async () => {
     const source = 'https://api.kraken.com/0/public/OHLC?pair=' + d.pair + '&interval=1'
-    const reference = 'https://api.exchange.coinbase.com/products/' + symbol + '-USD/candles?granularity=60'
     if (!signer) {
       let seed = process.env.ARENA_ORACLE_SEED
       if (!seed && !process.env.VERCEL) {
@@ -70,16 +90,13 @@ export async function quotes(symbol = defaultMarket) {
     }
     if (signer.publicKey() !== d.oracle) throw Error('Wrong signer')
     const end = Math.floor(Date.now() / 10000) * 10
-    const [k, c] = await Promise.all([
-      get(source + '&since=' + (end - 2190)),
-      get(reference + '&start=' + (end - 2180) + '&end=' + end),
-    ])
+    const [k, c] = await Promise.all([get(source + '&since=' + (end - 2190)), get(coinbaseUrl(symbol, end))])
     const now = Math.floor(Date.now() / 1000)
-    const { bars, final } = compare(k, c, now, symbol)
+    const { bars, final, reference } = compare(k, c, now, symbol)
     for (const [t] of signed) if (t < now - 1900) signed.delete(t)
     for (const bar of final)
       if (!signed.has(bar[0])) signed.set(bar[0], [bar, [...signer.sign(payload(d.id, bar))]])
-    return { symbol, now, bars, prices: [...signed.values()].sort((a, b) => a[0][0] - b[0][0]) }
+    return { symbol, now, bars, reference, prices: [...signed.values()].sort((a, b) => a[0][0] - b[0][0]) }
   })()
   return feed.cache
 }
@@ -98,7 +115,9 @@ export async function marketHandler(req, res) {
     return
   }
   try {
-    res.end(JSON.stringify(await quotes(symbol)))
+    const feed = await quotes(symbol)
+    const check = new URL(req.url, 'http://localhost').searchParams.has('checks')
+    res.end(JSON.stringify(check ? await withReference(feed, symbol) : feed))
   } catch {
     res.statusCode = 503
     res.end('{"error":"Waiting for verified prices"}')
